@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>304 — The Card Table</title>
+<style>
+:root{--gold:#e8c77a;--felt:#0b563d;--cream:#fff9eb}*{box-sizing:border-box}
+body{margin:0;background:#10251d;color:var(--cream);font-family:Georgia,serif}
+header{padding:14px 22px;background:#091a14;border-bottom:1px solid #355b48;display:flex;justify-content:space-between;align-items:center;gap:10px}
+.brand{font-size:26px;letter-spacing:3px;color:var(--gold);font-weight:bold}.sub{font:11px Arial;color:#b7cabb;letter-spacing:2px}
+main{max-width:1120px;margin:18px auto;padding:0 12px}.panel{background:linear-gradient(145deg,#145d43,#0a442f);border:1px solid #397458;border-radius:18px;padding:14px;box-shadow:0 16px 40px #0005}
+.topline{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;align-items:center}.pill{border:1px solid #7ca48a;border-radius:30px;padding:8px 12px;font:12px Arial}.score{font:13px Arial}.score b{color:var(--gold);font-size:21px}
+.table{position:relative;min-height:400px;margin-top:12px;border-radius:48%/35%;border:8px solid #754b2b;background:radial-gradient(ellipse,#18724e,#075037 70%,#063c2c);box-shadow:inset 0 0 0 2px #c39a58;display:flex;align-items:center;justify-content:center}
+.seat{position:absolute;text-align:center;font:12px Arial;min-width:95px}.avatar{width:43px;height:43px;border-radius:50%;display:grid;place-items:center;margin:0 auto 4px;background:#e8d5a9;color:#1c3025;border:3px solid #bd9a53;font-weight:bold}
+.seat.active .avatar{outline:3px solid #fff3a6;box-shadow:0 0 15px #ffe38a}.north{top:7px;left:50%;transform:translateX(-50%)}.south{bottom:7px;left:50%;transform:translateX(-50%)}.west{left:4px;top:50%;transform:translateY(-50%)}.east{right:4px;top:50%;transform:translateY(-50%)}
+.center{width:190px;min-height:118px;border:1px solid #a5c3a8;border-radius:14px;display:flex;flex-direction:column;justify-content:center;align-items:center;background:#073d2d99;text-align:center;padding:8px}.center strong{font-size:23px;color:var(--gold)}.center small{font:12px Arial}.trick{display:flex;gap:5px;justify-content:center;min-height:35px;flex-wrap:wrap;margin-top:6px}.played{font:18px Arial;background:#fffaf0;color:#17251f;border-radius:5px;padding:5px 7px}
+.info{text-align:center;font:13px Arial;color:#e0ecdf;min-height:20px;margin:12px 0 6px}.live-score{display:flex;align-items:center;justify-content:center;gap:26px;margin:10px auto 6px;padding:10px 16px;max-width:700px;border:1px solid #7ca48a;border-radius:12px;background:#082e21;font-family:Arial,sans-serif;text-align:center}.live-score div:not(.score-divider){display:flex;align-items:center;gap:8px}.live-score span{font-size:13px;font-weight:bold;color:#f5e7c3}.live-score strong{font-size:24px;color:#ffe09a}.live-score small{font-size:10px;color:#b9d0c0}.score-divider{font-size:10px;letter-spacing:1px;color:#9dbba7}.turn-banner{margin:8px auto;padding:10px 14px;max-width:700px;border:2px solid #e8c77a;border-radius:10px;background:#123c2b;text-align:center;color:#ffe5a2;font:bold 17px Arial;box-shadow:0 3px 12px #0004}.lastwinner{display:none;max-width:850px;margin:10px auto 8px;padding:12px 16px;border:2px solid #e8c77a;border-radius:12px;background:linear-gradient(100deg,#174b35,#0a3022);text-align:center;color:#ffe5a2;font:bold 16px Arial;box-shadow:0 4px 14px #0005}.lastwinner.show{display:block}.history{background:#092a1d;border:1px solid #46745b;border-radius:10px;padding:8px;margin:7px auto;max-width:850px;text-align:center;font:12px Arial;color:#dce9de;line-height:1.5}
+.controls{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin:12px 0}button{border:0;border-radius:9px;padding:10px 14px;font:bold 14px Arial;cursor:pointer;background:var(--gold);color:#263328}button.alt{background:#e8eee7}button:disabled{opacity:.45;cursor:not-allowed}
+.hand{display:flex;justify-content:center;gap:6px;flex-wrap:wrap;padding:9px 0}.card{width:68px;height:98px;background:var(--cream);color:#17251f;border-radius:9px;border:2px solid #d6c9ac;box-shadow:0 5px 12px #001a10bb;display:flex;flex-direction:column;justify-content:space-between;padding:8px;cursor:pointer;transition:.12s}.card:hover{transform:translateY(-5px)}.rank{font:bold 22px Arial}.suit{font-size:29px;text-align:right}.red{color:#b52c36}.card.disabled{opacity:.5;cursor:not-allowed}
+.rules{margin-top:12px;background:#0a2118;border:1px solid #315844;border-radius:12px;padding:11px;font:12px/1.5 Arial;color:#bfd0c3}
+@media(max-width:620px){.live-score{gap:8px;padding:8px 5px}.live-score span{font-size:10px}.live-score strong{font-size:20px}.live-score small{font-size:9px}.score-divider{font-size:8px}.turn-banner{font-size:14px;padding:8px}header{padding:11px}.brand{font-size:21px}.table{min-height:350px;border-width:5px}.seat{font-size:10px;min-width:70px}.avatar{width:35px;height:35px}.center{width:135px;min-height:100px}.card{width:52px;height:76px;padding:5px;border-width:1px}.rank{font-size:17px}.suit{font-size:22px}.score{font-size:11px}}
+</style></head>
+<body>
+<header><div><div class="brand">304</div><div class="sub">THE CARD TABLE</div></div><div class="pill">SINGLE PLAYER · YOU + 3 COMPUTERS</div></header>
+<main><section class="panel">
+<div class="topline"><div class="pill" id="phase">GAME 1 OF 6 · READY</div><div class="score">MATCH POINTS · YOU + NORTH <b id="sa">0</b> — <b id="sb">0</b> WEST + EAST</div></div>
+<div class="live-score" id="liveScore"><div><span>YOU + NORTH</span><strong id="liveA">0</strong><small>card points</small></div><div class="score-divider">LIVE GAME SCORE</div><div><span>WEST + EAST</span><strong id="liveB">0</strong><small>card points</small></div></div>
+<div class="turn-banner" id="turnBanner">Waiting to deal</div>
+<div class="table">
+<div class="seat north" id="seat2"><div class="avatar">N</div>North · Computer</div>
+<div class="seat west" id="seat1"><div class="avatar">W</div>West · Computer</div>
+<div class="seat east" id="seat3"><div class="avatar">E</div>East · Computer</div>
+<div class="seat south" id="seat0"><div class="avatar">YOU</div>You · South</div>
+<div class="center"><strong id="trump">♠ ♥ ♦ ♣</strong><small id="centerText">304 · Six-game match</small><div class="trick" id="trick"></div></div>
+</div>
+<div class="info" id="msg">Press Deal to shuffle and distribute 10 cards to each player.</div>
+<div class="lastwinner" id="lastwinner"></div>
+<div class="history" id="history">Bidding and trick updates will appear here.</div>
+<div class="controls" id="controls"><button onclick="deal()">Deal cards</button></div>
+<div class="hand" id="hand"></div>
+</section>
+<div class="rules"><b>Rules in this build:</b> 40 cards; J=30, 9=20, A=11, 10=10, K=3, Q=2; hierarchy J, 9, A, 10, K, Q, 8, 7, 6, 5. Opening bid 155 is compulsory for the player left of dealer; later bids rise by 5 and passing is final. Following suit is compulsory; if void, any card is allowed. Trump wins over other suits. No last-trick bonus. K-Q adjustment is applied automatically if held by one team; if both teams hold it, adjustments cancel. Six games; dealer rotates clockwise. Computer strategy is an initial heuristic and will be improved through testing.</div>
+</main>
+<script>
+const suits=[{s:'♠',n:'Spades',red:false},{s:'♥',n:'Hearts',red:true},{s:'♦',n:'Diamonds',red:true},{s:'♣',n:'Clubs',red:false}];
+const ranks=['5','6','7','8','9','10','J','Q','K','A'], val={J:30,'9':20,A:11,'10':10,K:3,Q:2}, power={J:10,'9':9,A:8,'10':7,K:6,Q:5,'8':4,'7':3,'6':2,'5':1};
+const names=['You','West','North','East'];
+let hands=[[],[],[],[]],dealer=0,game=1,match=[0,0],gamePoints=[0,0],highest=0,highBidder=null,passed=[false,false,false,false],turn=1,trump=null,phase='ready',bidLog=[],bidCount=0,leadSuit=null,trick=[],trickNo=0,teamCardPoints=[0,0],captainTeam=0,target=155,teamKQ=[false,false],roundStarter=0;
+const $=id=>document.getElementById(id);
+function deck(){let d=[];suits.forEach((s,si)=>ranks.forEach(r=>d.push({r,s:s.s,n:s.n,red:s.red,v:val[r]||0,p:power[r],si})));return d}
+function shuffle(a){for(let i=a.length-1;i>0;i--){let j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a}
+function team(i){return i%2===0?0:1}
+function say(t){$('msg').textContent=t}
+function setControls(h){$('controls').innerHTML=h}
+function render(){
+ $('phase').textContent='GAME '+game+' OF 6 · '+phase.toUpperCase();$('sa').textContent=match[0];$('sb').textContent=match[1];$('liveA').textContent=teamCardPoints[0];$('liveB').textContent=teamCardPoints[1];$('turnBanner').innerHTML=phase==='playing'?'<strong>TURN: '+names[turn].toUpperCase()+(turn===0?' — YOUR TURN':' — COMPUTER')+'</strong>':phase==='bidding'?'<strong>BIDDING TURN: '+names[turn].toUpperCase()+'</strong>':phase==='trump selection'?'<strong>TRUMP SELECTION</strong>':'<strong>'+phase.toUpperCase()+'</strong>';
+ $('trump').textContent=trump===null?'♠ ♥ ♦ ♣':suits[trump].s;$('centerText').textContent=trump===null?'304 · Six-game match':'Trump: '+suits[trump].n+' · Trick '+trickNo+'/10';
+ $('trick').innerHTML=trick.map(x=>'<span class="played '+(x.card.red?'red':'')+'">'+x.card.r+x.card.s+'</span>').join('');
+ for(let i=0;i<4;i++)$('seat'+i).classList.toggle('active',phase==='playing'&&turn===i);
+ $('hand').innerHTML='';
+ hands[0].slice().sort((a,b)=>a.si-b.si||b.p-a.p).forEach(c=>{let e=document.createElement('div');e.className='card '+(c.red?'red':'');e.innerHTML='<div class="rank">'+c.r+'</div><div class="suit">'+c.s+'</div>';e.title=c.n+' · '+c.v+' points';e.onclick=()=>humanPlay(c);$('hand').appendChild(e)});
+ $('history').textContent=bidLog.slice(-5).join('   |   ')||'Bidding and trick updates will appear here.';
+}
+function deal(){
+ $('lastwinner').className='lastwinner';$('lastwinner').textContent='';
+ if(game>6){say('Match complete. Start a new match to play again.');return}
+ let d=shuffle(deck());hands=[[],[],[],[]];for(let i=0;i<40;i++)hands[(dealer+1+i%4)%4].push(d[i]);
+ highest=0;highBidder=null;passed=[false,false,false,false];turn=(dealer+1)%4;trump=null;phase='bidding';bidLog=[];bidCount=0;trick=[];trickNo=0;teamCardPoints=[0,0];render();
+ say(names[turn]+' must make the compulsory opening bid of 155.');bidTurn();
+}
+function estimate(hand){
+ // Estimate the partnership's likely 20-card total: the player's own points
+ // are doubled as a rough proxy for the unseen partner, then control cards add value.
+ let points=hand.reduce((a,c)=>a+c.v,0), score=points*2;
+ for(let s=0;s<4;s++){let h=hand.filter(c=>c.si===s), top=h.filter(c=>['J','9','A','10'].includes(c.r)).length;score+=top*3+Math.max(0,h.length-3)*2;if(h.some(c=>c.r==='J'))score+=5;if(h.some(c=>c.r==='9'))score+=3}
+ return Math.min(304,Math.round(score));
+}
+function computerBid(i){let est=estimate(hands[i]),minimum=highest?highest+5:155;return minimum<=304&&est>=minimum+2}
+function bidTurn(){
+ if(phase!=='bidding')return;
+ if(passed.filter(x=>!x).length===1&&highBidder!==null){finishBidding();return}
+ if(turn===0){
+  let next=highest?highest+5:155,isOpening=bidCount===0;
+  setControls(isOpening?'<button onclick="humanBid()">Compulsory opening bid 155</button>':'<button onclick="humanBid()">Bid '+next+'</button><button class="alt" onclick="humanPass()">Pass</button>');
+  say(isOpening?'Your compulsory opening bid is 155. Passing is not allowed.':'Your turn to bid. Highest bid: '+highest+'. Bid '+next+' or pass.');render();return;
+ }
+ setControls('');
+ setTimeout(()=>{
+  if(phase!=='bidding')return;let i=turn,min=highest?highest+5:155;
+  if(bidCount===0){highest=155;highBidder=i;bidLog.push(names[i]+' compulsory bid 155');say(names[i]+' makes the compulsory opening bid of 155.')}
+  else if(computerBid(i)&&min<=304){highest=min;highBidder=i;bidLog.push(names[i]+' bid '+highest);say(names[i]+' bids '+highest+'.')}
+  else{passed[i]=true;bidLog.push(names[i]+' passed');say(names[i]+' passes and is out of bidding.')}
+  bidCount++;turn=(turn+1)%4;render();bidTurn();
+ },700);
+}
+function humanBid(){if(phase!=='bidding'||turn!==0)return;let b=highest?highest+5:155;if(b>304)return;highest=b;highBidder=0;bidLog.push('You bid '+b);bidCount++;turn=1;render();bidTurn()}
+function humanPass(){if(phase!=='bidding'||turn!==0||bidCount===0)return;passed[0]=true;bidLog.push('You passed');bidCount++;turn=1;render();bidTurn()}
+function finishBidding(){
+ phase='trump selection';captainTeam=team(highBidder);let bracket=highest===304?5:highest>=250?4:highest>=200?3:2;target=highest; 
+ teamKQ=[false,false];for(let i=0;i<4;i++){let set=new Set(hands[i].filter(c=>c.r==='K'||c.r==='Q').map(c=>c.si));if(set.size>0&&[...set].some(s=>hands[i].some(c=>c.si===s&&c.r==='K')&&hands[i].some(c=>c.si===s&&c.r==='Q')))teamKQ[team(i)]=true}
+ let adjustment=teamKQ[0]&&teamKQ[1]?0:teamKQ[captainTeam]?-20:teamKQ[1-captainTeam]?20:0;target+=adjustment;
+ bidLog.push('Winning bid: '+highest+' by '+names[highBidder]+'. Target after K-Q: '+target+'.');
+ render();say(names[highBidder]+' wins at '+highest+'. Select trump suit.');
+ if(highBidder===0){setControls(suits.map((s,i)=>'<button class="alt" onclick="chooseTrump('+i+')">'+s.s+' '+s.n+'</button>').join(''))}
+ else{setControls('');let scores=suits.map((s,i)=>{let h=hands[highBidder].filter(c=>c.si===i);return h.reduce((a,c)=>a+c.p,0)+h.length*2});let best=scores.indexOf(Math.max(...scores));setTimeout(()=>chooseTrump(best),900)}
+}
+function chooseTrump(i){if(phase!=='trump selection')return;trump=i;phase='playing';trick=[];leadSuit=null;trickNo=0;turn=highBidder;roundStarter=highBidder;render();setControls('');say('Trump is '+suits[i].n+'. '+names[turn]+' (captain) leads the first trick.');if(turn!==0){setTimeout(()=>{if(phase==='playing'&&trick.length===0)playCard(turn,cpuChoose(turn))},2000)}else{say('Trump is '+suits[i].n+'. Your lead: choose any card to start trick 1.')}}
+function legalCards(player){let h=hands[player];if(leadSuit===null)return h.slice();let follow=h.filter(c=>c.si===leadSuit);return follow.length?follow:h.slice()}
+function humanPlay(card){if(phase!=='playing'||turn!==0)return;let legal=legalCards(0);if(!legal.some(c=>c===card)){say('Following suit is compulsory. Please select a card of the suit led.');return}playCard(0,card)}
+function cpuChoose(i){
+ let legal=legalCards(i);if(trick.length===0){return legal.slice().sort((a,b)=>(b.v*2+b.p)-(a.v*2+a.p))[0]}
+ let current=winningPlay(trick),winningTeam=team(current.player),myTeam=team(i);
+ let canWin=legal.filter(c=>beats(c, i, current.card, current.player));
+ if(canWin.length&&winningTeam!==myTeam)return canWin.sort((a,b)=>a.v-b.v||a.p-b.p)[0];
+ return legal.slice().sort((a,b)=>a.v-b.v||a.p-b.p)[0];
+}
+function beats(candidate,player,incumbent,incumbentPlayer){
+ if(candidate.si===incumbent.si)return candidate.p>incumbent.p;
+ if(candidate.si===trump&&incumbent.si!==trump)return true;
+ return false;
+}
+function winningPlay(plays){
+ let best=plays[0];for(let j=1;j<plays.length;j++){let x=plays[j];if(x.card.si===best.card.si){if(x.card.p>best.card.p)best=x}else if(x.card.si===trump&&best.card.si!==trump)best=x}
+ return best;
+}
+function playCard(i,c){
+ let idx=hands[i].indexOf(c);if(idx<0)return;hands[i].splice(idx,1);if(leadSuit===null)leadSuit=c.si;trick.push({player:i,card:c});turn=(i+1)%4;render();
+ if(trick.length<4){say(names[i]+' played '+c.r+c.s+'. '+names[turn]+' to play.');if(turn===0){setControls('');say('Your turn. Follow '+suits[leadSuit].n+' if you have it.');}else{setTimeout(()=>playCard(turn,cpuChoose(turn)),2000)}}
+ else{setTimeout(resolveTrick,2000)}
+}
+function resolveTrick(){
+ let win=winningPlay(trick),pts=trick.reduce((a,x)=>a+x.card.v,0),winningTeam=team(win.player);teamCardPoints[winningTeam]+=pts;trickNo++;
+ bidLog.push('Trick '+trickNo+': '+names[win.player]+' wins '+pts+' card points.');
+ $('lastwinner').textContent='🏆 LAST TRICK '+trickNo+' WINNER: '+names[win.player].toUpperCase()+'  ·  '+pts+' CARD POINTS';$('lastwinner').className='lastwinner show';
+ trick=[];leadSuit=null;turn=win.player;render();
+ if(trickNo===10){finishGame();return}
+ say(names[win.player]+' won trick '+trickNo+' and will lead next. '+pts+' card points captured.');if(turn!==0)setTimeout(()=>playCard(turn,cpuChoose(turn)),2000);else say('You won the trick. Take a moment, then lead any card for trick '+(trickNo+1)+'.');
+}
+function finishGame(){
+ phase='game complete';let made=teamCardPoints[captainTeam]>=target;let awarded=highest===304?5:highest>=250?4:highest>=200?3:2;let winner=made?captainTeam:1-captainTeam;match[winner]+=awarded;
+ bidLog.push('Final card points: Team You+North '+teamCardPoints[0]+', Team West+East '+teamCardPoints[1]+'.');
+ render();say((made?'Bidding team made the target. ':'Bidding team failed the target. ')+names[highBidder]+' bid '+highest+'; target '+target+'. '+(winner===0?'You + North':'West + East')+' win '+awarded+' match points.');
+ if(game<6){setControls('<button onclick="nextGame()">Next game · dealer rotates</button>')}else{setControls('<button onclick="newMatch()">New match</button>');say('Six games complete! Match winner: '+(match[0]===match[1]?'Draw':match[0]>match[1]?'You + North':'West + East')+'. Final match score '+match[0]+'–'+match[1]+'.')}
+}
+function nextGame(){game++;dealer=(dealer+1)%4;deal()}
+function newMatch(){game=1;dealer=0;match=[0,0];deal()}
+deal();
+</script></body></html>
